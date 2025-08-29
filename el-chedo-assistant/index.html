@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Chedo Production Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header h1 {
+            color: #764ba2;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-button {
+            background: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .tab-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        .tab-button.active {
+            background: #764ba2;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #f9f9f9;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            max-width: 70%;
+        }
+        
+        .message.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .message.assistant {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        input[type="text"], input[type="email"], input[type="date"], input[type="time"], textarea {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        
+        button {
+            background: #764ba2;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #5a3785;
+            transform: scale(1.05);
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .metric-card h3 {
+            font-size: 2em;
+            margin: 10px 0;
+        }
+        
+        .email-item, .meeting-item, .reminder-item {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .email-item.unread {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .actions button {
+            padding: 5px 15px;
+            font-size: 0.9em;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .quick-action {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quick-action:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .quick-action i {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎬 El Chedo Production Assistant</h1>
+            <p>Akıllı İş Yönetim Sisteminiz</p>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('dashboard')">📊 Özet</button>
+            <button class="tab-button" onclick="showTab('chat')">💬 Asistan</button>
+            <button class="tab-button" onclick="showTab('emails')">📧 Emailler</button>
+            <button class="tab-button" onclick="showTab('calendar')">📅 Takvim</button>
+            <button class="tab-button" onclick="showTab('reminders')">🔔 Hatırlatmalar</button>
+        </div>
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <h2>Günlük Özet</h2>
+            
+            <div class="metrics">
+                <div class="metric-card">
+                    <p>📅 Toplantılar</p>
+                    <h3 id="meetingCount">2</h3>
+                    <p>Bugün</p>
+                </div>
+                <div class="metric-card">
+                    <p>📧 Okunmamış</p>
+                    <h3 id="emailCount">5</h3>
+                    <p>Email</p>
+                </div>
+                <div class="metric-card">
+                    <p>🔔 Hatırlatmalar</p>
+                    <h3 id="reminderCount">3</h3>
+                    <p>Bekliyor</p>
+                </div>
+                <div class="metric-card">
+                    <p>✅ Tamamlanan</p>
+                    <h3>7</h3>
+                    <p>Görev</p>
+                </div>
+            </div>
+            
+            <div class="quick-actions">
+                <div class="quick-action" onclick="quickAction('meeting')">
+                    <div>📅</div>
+                    <div>Hızlı Toplantı</div>
+                </div>
+                <div class="quick-action" onclick="quickAction('reminder')">
+                    <div>🔔</div>
+                    <div>Hatırlatma Kur</div>
+                </div>
+                <div class="quick-action" onclick="quickAction('email')">
+                    <div>📧</div>
+                    <div>Email Kontrol</div>
+                </div>
+                <div class="quick-action" onclick="quickAction('report')">
+                    <div>📊</div>
+                    <div>Rapor Al</div>
+                </div>
+            </div>
+            
+            <div id="quickReport" class="success">
+                <h3>📊 Günlük Rapor</h3>
+                <p>Bugün 2 toplantınız var, 5 okunmamış email mevcut. En önemli görev: Müşteri teklifi hazırlamak.</p>
+            </div>
+        </div>
+        
+        <!-- Chat Tab -->
+        <div id="chat" class="tab-content">
+            <h2>Akıllı Asistan</h2>
+            
+            <div class="chat-container" id="chatContainer">
+                <div class="message assistant">
+                    Merhaba! Ben El Chedo Production asistanınızım. Size nasıl yardımcı olabilirim?
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <input type="text" id="chatInput" placeholder="Bir şey sorun veya komut verin..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()">Gönder</button>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <p><strong>Örnek Komutlar:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Bugünkü toplantılarımı göster</li>
+                    <li>Yarın saat 14:00'te toplantı planla</li>
+                    <li>Önemli emailleri listele</li>
+                    <li>Saat 16:00'da müşteriyi aramayı hatırlat</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Emails Tab -->
+        <div id="emails" class="tab-content">
+            <h2>Email Yönetimi</h2>
+            
+            <div id="emailList">
+                <div class="email-item unread">
+                    <div>
+                        <strong>müşteri@example.com</strong>
+                        <p>Proje Teklifi Hakkında</p>
+                        <small>Bugün 14:30</small>
+                    </div>
+                    <div class="actions">
+                        <button onclick="markAsRead(this)">Okundu</button>
+                        <button onclick="replyEmail()">Yanıtla</button>
+                    </div>
+                </div>
+                
+                <div class="email-item unread">
+                    <div>
+                        <strong>ekip@elchedo.com</strong>
+                        <p>Haftalık Rapor</p>
+                        <small>Bugün 10:15</small>
+                    </div>
+                    <div class="actions">
+                        <button onclick="markAsRead(this)">Okundu</button>
+                        <button onclick="replyEmail()">Yanıtla</button>
+                    </div>
+                </div>
+                
+                <div class="email-item">
+                    <div>
+                        <strong>tedarikci@firma.com</strong>
+                        <p>Fiyat Listesi</p>
+                        <small>Dün 16:45</small>
+                    </div>
+                    <div class="actions">
+                        <button disabled>Okundu</button>
+                        <button onclick="replyEmail()">Yanıtla</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Calendar Tab -->
+        <div id="calendar" class="tab-content">
+            <h2>Takvim Yönetimi</h2>
+            
+            <div class="form-group">
+                <label>Toplantı Başlığı</label>
+                <input type="text" id="meetingTitle" placeholder="Örn: Müşteri Toplantısı">
+            </div>
+            
+            <div class="form-group">
+                <label>Tarih ve Saat</label>
+                <div class="input-group">
+                    <input type="date" id="meetingDate">
+                    <input type="time" id="meetingTime">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Katılımcılar</label>
+                <textarea id="meetingParticipants" placeholder="Her satıra bir email adresi"></textarea>
+            </div>
+            
+            <button onclick="scheduleMeeting()">📅 Toplantı Planla</button>
+            
+            <div id="meetingSuccess" class="success">
+                ✅ Toplantı başarıyla planlandı!
+            </div>
+            
+            <h3 style="margin-top: 30px;">Yaklaşan Toplantılar</h3>
+            <div id="meetingList">
+                <div class="meeting-item">
+                    <div>
+                        <strong>Proje Değerlendirme</strong>
+                        <p>📅 15 Ocak 2024, 14:00</p>
+                        <small>👥 3 katılımcı</small>
+                    </div>
+                    <div class="actions">
+                        <button onclick="cancelMeeting(this)">İptal</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reminders Tab -->
+        <div id="reminders" class="tab-content">
+            <h2>Hatırlatma Yönetimi</h2>
+            
+            <div class="form-group">
+                <label>Ne hatırlatayım?</label>
+                <input type="text" id="reminderTitle" placeholder="Örn: Müşteriyi ara">
+            </div>
+            
+            <div class="form-group">
+                <label>Ne zaman?</label>
+                <div class="input-group">
+                    <input type="date" id="reminderDate">
+                    <input type="time" id="reminderTime">
+                </div>
+            </div>
+            
+            <button onclick="setReminder()">🔔 Hatırlatma Kur</button>
+            
+            <div id="reminderSuccess" class="success">
+                ✅ Hatırlatma kuruldu!
+            </div>
+            
+            <h3 style="margin-top: 30px;">Aktif Hatırlatmalar</h3>
+            <div id="reminderList">
+                <div class="reminder-item">
+                    <div>
+                        <strong>Rapor Teslimi</strong>
+                        <p>⏰ Bugün 17:00</p>
+                    </div>
+                    <div class="actions">
+                        <button onclick="removeReminder(this)">Kaldır</button>
+                    </div>
+                </div>
+                
+                <div class="reminder-item">
+                    <div>
+                        <strong>Müşteri Araması</strong>
+                        <p>⏰ Yarın 10:00</p>
+                    </div>
+                    <div class="actions">
+                        <button onclick="removeReminder(this)">Kaldır</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Tab değiştirme
+        function showTab(tabName) {
+            // Tüm tab içeriklerini gizle
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Tüm tab butonlarından active'i kaldır
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            // Seçili tab'ı göster
+            document.getElementById(tabName).classList.add('active');
+            
+            // İlgili butonu aktif yap
+            event.target.classList.add('active');
+        }
+        
+        // Chat fonksiyonları
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const container = document.getElementById('chatContainer');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Kullanıcı mesajını ekle
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message user';
+            userMsg.textContent = message;
+            container.appendChild(userMsg);
+            
+            // Input'u temizle
+            input.value = '';
+            
+            // Asistan cevabı (simülasyon)
+            setTimeout(() => {
+                const assistantMsg = document.createElement('div');
+                assistantMsg.className = 'message assistant';
+                
+                // Basit komut işleme
+                let response = '';
+                if (message.toLowerCase().includes('toplantı')) {
+                    if (message.toLowerCase().includes('planla') || message.toLowerCase().includes('kur')) {
+                        response = '✅ Toplantı planlandı!\n\n📅 Yarın 14:00\n📍 Ofis\n👥 Müşteri ekibi ile\n\nHatırlatma kuruldu.';
+                        updateMeetingCount();
+                    } else {
+                        response = '📅 Bugünkü toplantılarınız:\n\n• 14:00 - Proje Değerlendirme\n• 16:30 - Ekip Toplantısı';
+                    }
+                } else if (message.toLowerCase().includes('email') || message.toLowerCase().includes('mail')) {
+                    response = '📧 5 okunmamış emailiniz var:\n\n• müşteri@example.com - Proje Teklifi\n• ekip@elchedo.com - Haftalık Rapor\n• Ve 3 diğer email...';
+                } else if (message.toLowerCase().includes('hatırlat')) {
+                    response = '🔔 Hatırlatma kuruldu! Belirttiğiniz saatte size haber vereceğim.';
+                    updateReminderCount();
+                } else if (message.toLowerCase().includes('merhaba') || message.toLowerCase().includes('selam')) {
+                    response = 'Merhaba! 👋 Size nasıl yardımcı olabilirim? Toplantı planlayabilir, emaillerinizi kontrol edebilir veya hatırlatmalar kurabilirim.';
+                } else {
+                    response = 'Anladım. Bu konuda size yardımcı olabilirim. Ne yapmamı istersiniz?\n\n• Toplantı planlamak\n• Email kontrolü\n• Hatırlatma kurmak\n• Takvim yönetimi';
+                }
+                
+                assistantMsg.textContent = response;
+                container.appendChild(assistantMsg);
+                container.scrollTop = container.scrollHeight;
+            }, 1000);
+            
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        // Email fonksiyonları
+        function markAsRead(button) {
+            const emailItem = button.closest('.email-item');
+            emailItem.classList.remove('unread');
+            button.disabled = true;
+            button.textContent = 'Okundu';
+            updateEmailCount();
+        }
+        
+        function replyEmail() {
+            alert('📧 Email yanıt penceresi açılıyor...\n\nBu özellik yakında eklenecek!');
+        }
+        
+        // Toplantı fonksiyonları
+        function scheduleMeeting() {
+            const title = document.getElementById('meetingTitle').value;
+            const date = document.getElementById('meetingDate').value;
+            const time = document.getElementById('meetingTime').value;
+            
+            if (!title || !date || !time) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+            
+            // Yeni toplantı ekle
+            const meetingList = document.getElementById('meetingList');
+            const newMeeting = document.createElement('div');
+            newMeeting.className = 'meeting-item';
+            newMeeting.innerHTML = `
+                <div>
+                    <strong>${title}</strong>
+                    <p>📅 ${date}, ${time}</p>
+                    <small>👥 Yeni toplantı</small>
+                </div>
+                <div class="actions">
+                    <button onclick="cancelMeeting(this)">İptal</button>
+                </div>
+            `;
+            meetingList.appendChild(newMeeting);
+            
+            // Formu temizle
+            document.getElementById('meetingTitle').value = '';
+            document.getElementById('meetingDate').value = '';
+            document.getElementById('meetingTime').value = '';
+            document.getElementById('meetingParticipants').value = '';
+            
+            // Başarı mesajı
+            document.getElementById('meetingSuccess').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('meetingSuccess').style.display = 'none';
+            }, 3000);
+            
+            updateMeetingCount();
+        }
+        
+        function cancelMeeting(button) {
+            if (confirm('Toplantıyı iptal etmek istediğinize emin misiniz?')) {
+                button.closest('.meeting-item').remove();
+                updateMeetingCount();
+            }
+        }
+        
+        // Hatırlatma fonksiyonları
+        function setReminder() {
+            const title = document.getElementById('reminderTitle').value;
+            const date = document.getElementById('reminderDate').value;
+            const time = document.getElementById('reminderTime').value;
+            
+            if (!title || !date || !time) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+            
+            // Yeni hatırlatma ekle
+            const reminderList = document.getElementById('reminderList');
+            const newReminder = document.createElement('div');
+            newReminder.className = 'reminder-item';
+            newReminder.innerHTML = `
+                <div>
+                    <strong>${title}</strong>
+                    <p>⏰ ${date}, ${time}</p>
+                </div>
+                <div class="actions">
+                    <button onclick="removeReminder(this)">Kaldır</button>
+                </div>
+            `;
+            reminderList.appendChild(newReminder);
+            
+            // Formu temizle
+            document.getElementById('reminderTitle').value = '';
+            document.getElementById('reminderDate').value = '';
+            document.getElementById('reminderTime').value = '';
+            
+            // Başarı mesajı
+            document.getElementById('reminderSuccess').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('reminderSuccess').style.display = 'none';
+            }, 3000);
+            
+            updateReminderCount();
+        }
+        
+        function removeReminder(button) {
+            button.closest('.reminder-item').remove();
+            updateReminderCount();
+        }
+        
+        // Hızlı aksiyonlar
+        function quickAction(action) {
+            switch(action) {
+                case 'meeting':
+                    showTab('calendar');
+                    document.querySelector('[onclick="showTab(\'calendar\')"]').classList.add('active');
+                    break;
+                case 'reminder':
+                    showTab('reminders');
+                    document.querySelector('[onclick="showTab(\'reminders\')"]').classList.add('active');
+                    break;
+                case 'email':
+                    showTab('emails');
+                    document.querySelector('[onclick="showTab(\'emails\')"]').classList.add('active');
+                    break;
+                case 'report':
+                    document.getElementById('quickReport').style.display = 'block';
+                    setTimeout(() => {
+                        document.getElementById('quickReport').style.display = 'none';
+                    }, 5000);
+                    break;
+            }
+        }
+        
+        // Sayaçları güncelle
+        function updateEmailCount() {
+            const unreadCount = document.querySelectorAll('.email-item.unread').length;
+            document.getElementById('emailCount').textContent = unreadCount;
+        }
+        
+        function updateMeetingCount() {
+            const meetingCount = document.querySelectorAll('.meeting-item').length;
+            document.getElementById('meetingCount').textContent = meetingCount;
+        }
+        
+        function updateReminderCount() {
+            const reminderCount = document.querySelectorAll('.reminder-item').length;
+            document.getElementById('reminderCount').textContent = reminderCount;
+        }
+        
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            // Bugünün tarihini ayarla
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('meetingDate').value = today;
+            document.getElementById('reminderDate').value = today;
+            
+            // İlk sayaçları güncelle
+            updateEmailCount();
+            updateMeetingCount();
+            updateReminderCount();
+        });
+    </script>
+</body>
+</html>
